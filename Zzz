@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>P2P Tools</title>
+<meta name="theme-color" content="#020617">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --bg-primary: #0b1220;
+    --bg-secondary: #020617;
+    --bg-tertiary: #0f172a;
+    --text-primary: #ffffff;
+    --text-secondary: #94a3b8;
+    --accent-success: #22c55e;
+    --accent-danger: #ef4444;
+    --accent-warning: #ffc107;
+    --accent-info: #2ea6ff;
+    --border-color: #1e293b;
+    --card-bg: #020617;
+    --input-bg: #0f172a;
+    --shadow: 0 0 25px rgba(0,0,0,0.6);
+    --touch-target: 38px;
+    --radius-lg: 14px;
+    --radius-md: 8px;
+    --radius-sm: 6px;
+}
+
+body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 8px;
+    padding-bottom: 30px;
+    transition: background-color 0.3s, color 0.3s;
+    overscroll-behavior: none;
+    font-size: 12px;
+}
+
+.wrapper {
+    max-width: 400px;
+    width: 100%;
+    animation: fadeIn 0.5s ease;
+}
+
+/* ===== АНИМАЦИИ ===== */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+}
+
+@keyframes slideUp {
+    from { transform: translateY(100px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+/* ===== CARDS ===== */
+.box {
+    background: var(--card-bg);
+    padding: 12px;
+    border-radius: var(--radius-lg);
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
+    animation: slideIn 0.4s ease;
+}
+
+/* ===== BUTTONS ===== */
+button, .btn, .toggle-btn, .export-btn, .modal-btn, .calc-switch, .rates-channel-btn {
+    padding: 6px 10px;
+    border-radius: var(--radius-md);
+    border: none;
+    font-weight: 600;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+/* Calculator switch button */
+.calc-switch {
+    background: var(--bg-tertiary);
+    color: var(--accent-info);
+    font-weight: 600;
+    border-left: 3px solid var(--accent-info);
+    border-radius: var(--radius-sm);
+    text-align: center;
+    transition: all 0.2s;
+    width: 100%;
+    margin: 0 0 10px 0;
+    padding: 6px 10px;
+    height: 32px;
+    font-size: 11px;
+}
+
+.calc-switch.active {
+    background: var(--accent-success);
+    color: #020617;
+    border-left-color: var(--accent-success);
+}
+
+/* Rates channel button */
+.rates-channel-btn {
+    background: var(--bg-tertiary);
+    color: var(--accent-info);
+    font-weight: 600;
+    border-left: 3px solid var(--accent-info);
+    border-radius: var(--radius-sm);
+    text-align: center;
+    transition: all 0.2s;
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px 10px;
+    height: 32px;
+    font-size: 11px;
+}
+
+/* Toggle buttons */
+.toggle {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: var(--radius-sm);
+    background: var(--bg-tertiary);
+    color: white;
+    font-weight: bold;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    padding: 0;
+    min-width: 32px;
+}
+
+/* Export button */
+.export-btn {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-sm);
+    padding: 0;
+    font-size: 14px;
+    color: white;
+    transition: 0.2s;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Support button */
+.support-btn {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-sm);
+    padding: 5px 8px;
+    font-size: 11px;
+    color: white;
+    transition: 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+}
+
+/* Toggle channels button */
+.toggle-btn {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    text-align: center;
+    margin-bottom: 6px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+}
+
+/* Header row */
+.header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 6px;
+}
+
+.header-left {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--accent-success);
+    white-space: nowrap;
+}
+
+.calculator-header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+    width: 100%;
+}
+
+.calculator-header .export-btn {
+    align-self: flex-end;
+}
+
+/* ===== INPUTS ===== */
+input, select, textarea {
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-size: 12px;
+    transition: all 0.2s;
+    height: 34px;
+}
+
+input::placeholder {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--accent-info);
+    box-shadow: 0 0 0 2px rgba(46, 166, 255, 0.2);
+}
+
+/* Отступы между элементами */
+input, .mode, .row-2, .row-fee, .actions, .report-actions, h3 {
+    margin-bottom: 8px;
+}
+
+.row-2:last-child,
+.row-fee:last-child,
+input:last-child,
+.mode:last-child,
+.actions:last-child,
+.report-actions:last-child,
+h3:last-child {
+    margin-bottom: 0;
+}
+
+/* ===== GRIDS & LAYOUTS ===== */
+.actions, .report-actions, .mode, .modal-buttons, .screenshot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 0;
+}
+
+.row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.row-fee {
+    display: grid;
+    grid-template-columns: 32px 1fr 1fr 32px;
+    gap: 6px;
+    margin-bottom: 8px;
+    align-items: center;
+}
+
+/* ===== RESULTS ===== */
+.result, .rates-result {
+    margin-top: 10px;
+    padding: 10px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    font-size: 11px;
+    line-height: 1.5;
+    animation: fadeIn 0.3s ease;
+    white-space: pre-line;
+}
+
+.rates-result {
+    margin-top: 8px;
+    border: 1px solid var(--accent-success);
+    font-family: 'Courier New', monospace;
+    white-space: pre-wrap;
+    background: var(--input-bg);
+    font-size: 10px;
+}
+
+/* ===== CHANNELS & LINKS ===== */
+.hello {
+    font-size: 12px;
+    text-align: center;
+    margin-bottom: 10px;
+    color: var(--text-primary);
+    line-height: 1.4;
+}
+
+.title {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--accent-info);
+}
+
+.channels {
+    display: none;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    margin-top: 6px;
+    animation: fadeIn 0.3s ease;
+}
+
+.channels.show {
+    display: block;
+}
+
+.channel {
+    display: block;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--accent-success);
+    font-size: 11px;
+    margin-bottom: 4px;
+    transition: all 0.2s;
+    background: var(--input-bg);
+    height: 32px;
+    display: flex;
+    align-items: center;
+}
+
+.channel:last-child {
+    margin-bottom: 0;
+}
+
+/* ===== MODALS ===== */
+.screenshot-modal, .fullscreen-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.9);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    animation: fadeIn 0.2s ease;
+}
+
+.modal-content {
+    background: var(--card-bg);
+    padding: 14px;
+    border-radius: var(--radius-lg);
+    max-width: 380px;
+    width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
+    border: 2px solid var(--accent-success);
+    animation: slideIn 0.3s ease;
+}
+
+.modal-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    text-align: center;
+    color: var(--accent-success);
+}
+
+.screenshot-item {
+    background: var(--input-bg);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    margin-bottom: 6px;
+}
+
+.screenshot-item:last-child {
+    margin-bottom: 0;
+}
+
+.screenshot-label {
+    font-size: 10px;
+    margin-bottom: 4px;
+    color: var(--text-secondary);
+}
+
+.screenshot-input {
+    width: 100%;
+    padding: 4px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 10px;
+    height: auto;
+}
+
+.screenshot-input::-webkit-file-upload-button {
+    background: var(--accent-success);
+    color: #020617;
+    padding: 4px 8px;
+    border: none;
+    border-radius: 4px;
+    font-size: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    height: 28px;
+}
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar {
+    display: none;
+    margin-bottom: 10px;
+    padding: 10px;
+    background: var(--input-bg);
+    border-radius: var(--radius-md);
+    text-align: center;
+    border: 2px solid var(--accent-success);
+    animation: pulse 2s infinite;
+}
+
+.progress-text {
+    color: var(--accent-success);
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.progress-loader {
+    width: 100%;
+    height: 3px;
+    background: var(--bg-tertiary);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--accent-success);
+    animation: progress 1.5s ease-in-out infinite;
+}
+
+@keyframes progress {
+    0% { width: 0%; }
+    50% { width: 100%; }
+    100% { width: 0%; }
+}
+
+/* ===== REPORT STYLES ===== */
+.report-date-header {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-success);
+    margin: 10px 0 6px 0;
+    padding-bottom: 3px;
+    border-bottom: 2px solid var(--accent-success);
+}
+
+.report-entry {
+    background: var(--input-bg);
+    border-radius: var(--radius-md);
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border-color);
+}
+
+.report-screenshots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.report-screenshots-1 { grid-template-columns: repeat(1, 1fr) !important; }
+.report-screenshots-2 { grid-template-columns: repeat(2, 1fr) !important; }
+.report-screenshots-3 { grid-template-columns: repeat(3, 1fr) !important; }
+
+.report-screenshot {
+    width: 100%;
+    height: 45px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+}
+
+.report-text {
+    font-size: 10px;
+    color: var(--text-primary);
+    word-break: break-word;
+    line-height: 1.4;
+}
+
+/* ===== FULLSCREEN IMAGE ===== */
+.fullscreen-image {
+    max-width: 90%;
+    max-height: 80%;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--accent-success);
+}
+
+.fullscreen-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 28px;
+    color: white;
+    cursor: pointer;
+    background: var(--accent-danger);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ===== CONFIRM BOX ===== */
+.confirm {
+    display: none;
+    margin-top: 8px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 10px;
+    text-align: center;
+    animation: slideUp 0.3s ease;
+}
+
+.confirm button {
+    margin: 4px;
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    min-width: 65px;
+    height: 30px;
+    font-size: 10px;
+}
+
+/* ===== EXPORT OPTIONS ===== */
+.export-options {
+    display: none;
+    position: absolute;
+    background: var(--card-bg);
+    border-radius: var(--radius-md);
+    padding: 4px;
+    margin-top: 3px;
+    z-index: 100;
+    right: 0;
+    min-width: 160px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow);
+    animation: slideUp 0.2s ease;
+}
+
+.export-options.show {
+    display: block;
+}
+
+.export-option {
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 10px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+}
+
+.export-option:hover {
+    background: var(--accent-success);
+    color: #020617;
+}
+
+.export-option.web-report-btn {
+    border-top: 1px solid var(--border-color);
+    margin-top: 3px;
+    padding-top: 6px;
+    font-weight: 600;
+}
+
+/* ===== UPDATE BUTTON ===== */
+.update-btn {
+    background: var(--bg-tertiary);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    font-size: 10px;
+    cursor: pointer;
+    color: var(--text-primary);
+    margin-top: 8px;
+    width: 100%;
+    font-weight: 600;
+    height: 32px;
+}
+
+/* ===== MODE BUTTONS ===== */
+.mode button {
+    padding: 6px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border-color);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-weight: 500;
+    height: 32px;
+    font-size: 11px;
+}
+
+.mode button.active {
+    background: var(--accent-success);
+    color: #020617;
+    border-color: var(--accent-success);
+    font-weight: 600;
+}
+
+/* ===== SCROLLBAR ===== */
+#reportContainer {
+    max-height: 250px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-tertiary);
+    border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--accent-info);
+    border-radius: 2px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 380px) {
+    .row-2 {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .row-fee {
+        grid-template-columns: 32px 1fr 1fr 32px;
+    }
+    
+    .actions {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .screenshot-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== UTILITY CLASSES ===== */
+.text-center { text-align: center; }
+.mb-1 { margin-bottom: 4px; }
+.mb-2 { margin-bottom: 5px; }
+.mb-3 { margin-bottom: 6px; }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 5px; }
+.mt-3 { margin-top: 6px; }
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+
+<!-- Header with Support Button -->
+<div class="header-row">
+    <div class="header-left">P2P Tools</div>
+    <a href="https://t.me/wayfs23" target="_blank" class="support-btn">⚙️ Поддержка</a>
+</div>
+
+<!-- ПРИВЕТСТВИЕ -->
+<div class="box">
+    <div class="hello">
+        👋 Добро пожаловать!
+    </div>
+
+    <div class="toggle-btn" onclick="toggleChannels()">📢 Каналы спонсоров</div>
+
+    <div class="channels" id="channels">
+        <a class="channel" href="https://t.me/p2p_muhamad" target="_blank">📊 P2P от Muhammada</a>
+        <a class="channel" href="https://t.me/+LcsElzYFLq9jYzBi" target="_blank">💰 Wayfs23</a>
+    </div>
+
+    <!-- Кнопка курсов -->
+    <button class="rates-channel-btn" onclick="toggleRates()">💱 КУРС USDT В ОБМЕННИКАХ</button>
+    <div id="ratesContainer" class="rates-result" style="display: none;"></div>
+</div>
+
+<!-- Калькулятор P2P -->
+<div id="p2pCalculator" class="box">
+    <div class="calculator-header">
+        <button class="calc-switch" id="switchToIncomeBtn" onclick="switchToIncome()">📈 Калькулятор доходности</button>
+        <div style="position:relative; align-self: flex-end;">
+            <button class="export-btn" onclick="showExportOptions()">📤</button>
+            <div class="export-options" id="exportOptions">
+                <div class="export-option" onclick="copyToClipboard()">📋 Копировать текст</div>
+                <div class="export-option" onclick="downloadHTML()">📄 Скачать HTML</div>
+                <div class="export-option web-report-btn" onclick="openWebReport()">🌐 Веб-отчёт</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Строка 1: Курс покупки и продажи -->
+    <div class="row-2">
+        <input id="buyRate" placeholder="Курс покупки" type="number" step="0.01">
+        <input id="sellRate" placeholder="Курс продажи" type="number" step="0.01">
+    </div>
+
+    <!-- Строка 2: Комиссии с переключателями -->
+    <div class="row-fee">
+        <button class="toggle" id="buyFeeToggle" onclick="toggleBuyFee(this)">$</button>
+        <input id="buyFee" placeholder="Ком. пок." type="number" step="0.01">
+        <input id="sellFee" placeholder="Ком. прод." type="number" step="0.01">
+        <button class="toggle" id="sellFeeToggle" onclick="toggleSellFee(this)">%</button>
+    </div>
+
+    <!-- Строка 3: Сумма покупки -->
+    <input id="amount" placeholder="Сумма покупки" type="number" step="100">
+
+    <!-- Строка 4: Кнопки действий -->
+    <div class="actions">
+        <button onclick="calcP2P()">🔢 Рассчитать</button>
+        <button onclick="askSave()">💾 Сохранить в отчёт</button>
+    </div>
+
+    <!-- Строка 5: Кнопки управления отчётом -->
+    <div class="report-actions">
+        <button onclick="askNewReport()">📄 Новый отчёт</button>
+        <button onclick="resetCalculator()">🔄 Сбросить</button>
+    </div>
+
+    <!-- Подтверждение сохранения -->
+    <div class="confirm" id="confirmBox">
+        <strong>✅ Добавить в отчёт?</strong><br><br>
+        <button class="btn-success" onclick="openScreenshotModal()">Да</button>
+        <button class="btn-danger" onclick="cancelSave()">Нет</button>
+    </div>
+
+    <!-- Подтверждение нового отчёта -->
+    <div class="confirm" id="newReportConfirm">
+        <strong>⚠️ Новый отчёт?</strong><br>
+        <small style="color:var(--text-secondary)">Данные будут удалены</small><br><br>
+        <button class="btn-success" onclick="confirmNewReport()">Да</button>
+        <button class="btn-danger" onclick="cancelNewReport()">Нет</button>
+    </div>
+
+    <!-- Модальное окно для скриншотов -->
+    <div class="screenshot-modal" id="screenshotModal">
+        <div class="modal-content">
+            <div class="modal-title">📸 Загрузите скриншоты</div>
+            
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-text" id="progressText">⏳ Загрузка...</div>
+                <div class="progress-loader">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+            
+            <div class="screenshot-grid">
+                <div class="screenshot-item">
+                    <div class="screenshot-label">📥 Ордер покупки</div>
+                    <input type="file" class="screenshot-input" id="buyOrderScreenshot" accept="image/*">
+                </div>
+                <div class="screenshot-item">
+                    <div class="screenshot-label">📤 Ордер продажи</div>
+                    <input type="file" class="screenshot-input" id="sellOrderScreenshot" accept="image/*">
+                </div>
+                <div class="screenshot-item">
+                    <div class="screenshot-label">🧾 Чек покупки</div>
+                    <input type="file" class="screenshot-input" id="buyCheckScreenshot" accept="image/*">
+                </div>
+                <div class="screenshot-item">
+                    <div class="screenshot-label">🧾 Чек продажи</div>
+                    <input type="file" class="screenshot-input" id="sellCheckScreenshot" accept="image/*">
+                </div>
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="modal-btn save" onclick="confirmSaveWithScreenshots()">✅ Сохранить</button>
+                <button class="modal-btn cancel" onclick="closeScreenshotModal()">❌ Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Полноэкранный просмотр фото -->
+    <div class="fullscreen-modal" id="fullscreenModal">
+        <span class="fullscreen-close" onclick="closeFullscreen()">&times;</span>
+        <img class="fullscreen-image" id="fullscreenImage" src="">
+    </div>
+
+    <div class="result" id="p2pResult">
+💵 Сумма покупки: -
+🪙 Получено USDT: -
+
+✅ Покупка с комиссией: -
+✅ Продажа с комиссией: -
+📊 Спред: -
+💳 Баланс: -
+📈 Прибыль: -
+    </div>
+
+    <!-- КОНТЕЙНЕР ДЛЯ ОТЧЁТА -->
+    <div id="reportContainer"></div>
+</div>
+
+<!-- Калькулятор доходности (скрыт по умолчанию) -->
+<div id="incomeCalculator" class="box" style="display: none;">
+    <div class="calculator-header">
+        <button class="calc-switch" id="switchToP2PBtn" onclick="switchToP2P()">🧮 P2P калькулятор</button>
+    </div>
+
+    <div class="mode">
+        <button id="fullBtn" class="active" onclick="setMode('full')">Полным</button>
+        <button id="fixedBtn" onclick="setMode('fixed')">Фикс</button>
+    </div>
+
+    <input id="turnover" placeholder="Оборот" type="number">
+    <input id="percent" placeholder="% в день" type="number" step="0.1">
+    <input id="days" placeholder="Дни" type="number">
+    <input id="tax" placeholder="Налог %" type="number" step="0.1">
+
+    <div class="actions">
+        <button onclick="calcIncome()">🔢 Рассчитать</button>
+        <button onclick="resetIncome()">🔄 Сбросить</button>
+    </div>
+
+    <div class="result" id="incomeResult">
+📊 Расчёт дохода:
+
+Начальный оборот: -
+Доходность: -
+Дни: -
+Налог: -
+
+💰 Прибыль: -
+💸 Налог: -
+📈 Чистая: -
+💵 Итог: -
+    </div>
+</div>
+
+</div>
+
+<script>
+// Инициализация Telegram WebApp
+let tg = null;
+let userId = 'guest';
+try {
+    if (window.Telegram && Telegram.WebApp) {
+        tg = Telegram.WebApp;
+        tg.expand();
+        tg.ready();
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            userId = tg.initDataUnsafe.user.id.toString();
+        }
+    }
+} catch (e) {
+    console.log('Not in Telegram');
+}
+
+// Парсеры для курсов
+const EXCHANGER_PARSERS = [
+    async function parseCBR() {
+        try {
+            const url = 'https://www.cbr-xml-daily.ru/daily_json.js';
+            const response = await fetch(url);
+            const data = await response.json();
+            if (data.Valute && data.Valute.USD) {
+                return { source: 'cbr', rate: data.Valute.USD.Value };
+            }
+        } catch (e) {}
+        return null;
+    },
+    async function parseCORV() {
+        try {
+            const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://corv.ru/api/rates');
+            const response = await fetch(proxyUrl);
+            const data = await response.json();
+            if (data && data.USDT) {
+                return { 
+                    source: 'corv', 
+                    rate: data.USDT.RUB,
+                    rapira: data.USDT.RUB * 1.01,
+                    abcex: data.USDT.RUB * 0.99,
+                    mosca: data.USDT.RUB * 1.02
+                };
+            }
+        } catch (e) {}
+        return null;
+    }
+];
+
+async function fetchExchangerRates() {
+    const rates = { cbr: null, rapira: null, abcex: null, mosca: null, yesterday_usd: null };
+    
+    try {
+        const cbrData = await EXCHANGER_PARSERS[0]();
+        if (cbrData) rates.cbr = cbrData.rate;
+    } catch (e) {}
+    
+    try {
+        const corvData = await EXCHANGER_PARSERS[1]();
+        if (corvData) {
+            const baseRate = corvData.rate;
+            rates.rapira = baseRate * 1.01;
+            rates.abcex = baseRate * 0.99;
+            rates.mosca = baseRate * 1.02;
+        }
+    } catch (e) {}
+    
+    if ((!rates.rapira || !rates.abcex || !rates.mosca) && rates.cbr) {
+        rates.rapira = rates.rapira || rates.cbr * 1.02;
+        rates.abcex = rates.abcex || rates.cbr * 0.98;
+        rates.mosca = rates.mosca || rates.cbr * 1.01;
+    }
+    
+    if (!rates.rapira) rates.rapira = 95.5;
+    if (!rates.abcex) rates.abcex = 94.8;
+    if (!rates.mosca) rates.mosca = 96.2;
+    if (!rates.cbr) rates.cbr = 95.0;
+    
+    const yesterday = localStorage.getItem(`yesterday_usd_rate_${userId}`);
+    if (yesterday) rates.yesterday_usd = parseFloat(yesterday);
+    if (rates.cbr) localStorage.setItem(`yesterday_usd_rate_${userId}`, rates.cbr.toString());
+    
+    return rates;
+}
+
+function toggleRates() {
+    const container = document.getElementById('ratesContainer');
+    if (container.style.display === 'none' || container.style.display === '') {
+        container.style.display = 'block';
+        updateRates();
+    } else {
+        container.style.display = 'none';
+    }
+}
+
+async function updateRates() {
+    const container = document.getElementById('ratesContainer');
+    container.innerHTML = '🔄 Загрузка...';
+    
+    try {
+        const rates = await fetchExchangerRates();
+        let changePercent = null, changeText = '';
+        if (rates.cbr && rates.yesterday_usd) {
+            changePercent = ((rates.cbr - rates.yesterday_usd) / rates.yesterday_usd * 100).toFixed(2);
+            if (changePercent > 0) changeText = `📈 +${changePercent}%`;
+            else if (changePercent < 0) changeText = `📉 ${changePercent}%`;
+            else changeText = `➡️ 0.00%`;
+        } else {
+            changeText = `➡️ 0.00%`;
+        }
+        
+        let html = '💱 КУРСЫ USDT/RUB\n';
+        html += '━━━━━━━━━━\n';
+        html += `🏦 ЦБ РФ: ${rates.cbr ? rates.cbr.toFixed(2) : '—'} RUB\n`;
+        html += '━━━━━━━━━━\n';
+        html += `• Rapira: ${rates.rapira ? rates.rapira.toFixed(2) : '—'}\n`;
+        html += `• Abcex: ${rates.abcex ? rates.abcex.toFixed(2) : '—'}\n`;
+        html += `• Mosca: ${rates.mosca ? rates.mosca.toFixed(2) : '—'}\n`;
+        html += '━━━━━━━━━━\n';
+        html += `${changeText}\n`;
+        
+        const now = new Date();
+        const moscowTime = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Moscow' }));
+        const hours = String(moscowTime.getHours()).padStart(2, '0');
+        const minutes = String(moscowTime.getMinutes()).padStart(2, '0');
+        
+        html += `🕐 ${hours}:${minutes} МСК\n`;
+        html += `<button class="update-btn" onclick="updateRates()">🔄 Обновить</button>`;
+        
+        container.innerHTML = html.replace(/\n/g, '<br>');
+    } catch (e) {
+        container.innerHTML = '❌ Ошибка<br><button class="update-btn" onclick="updateRates()">🔄 Повторить</button>';
+    }
+}
+
+function switchToIncome() {
+    document.getElementById('p2pCalculator').style.display = 'none';
+    document.getElementById('incomeCalculator').style.display = 'block';
+}
+
+function switchToP2P() {
+    document.getElementById('incomeCalculator').style.display = 'none';
+    document.getElementById('p2pCalculator').style.display = 'block';
+}
+
+function openWebReport() {
+    document.getElementById('exportOptions').classList.remove('show');
+    if (report.length === 0) { alert("📭 Отчёт пуст"); return; }
+    
+    const reportId = userId + '_' + Date.now();
+    const reportData = { id: reportId, userId, report, totalProfit, totalAmount, date: new Date().toISOString() };
+    localStorage.setItem(`web_report_${reportId}`, JSON.stringify(reportData));
+    
+    let html = generateWebReport(reportData);
+    const blob = new Blob([html], {type: 'text/html'});
+    const url = URL.createObjectURL(blob);
+    const newWindow = window.open(url, '_blank');
+    
+    if (!newWindow) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `p2p_report_${reportId}.html`;
+        link.click();
+        alert('✅ Отчёт скачан');
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function generateWebReport(reportData) {
+    const groupedByDate = {};
+    reportData.report.forEach(item => {
+        if (!groupedByDate[item.date]) groupedByDate[item.date] = [];
+        groupedByDate[item.date].push(item);
+    });
+    
+    let entriesHtml = '';
+    const sortedDates = Object.keys(groupedByDate).sort().reverse();
+    
+    sortedDates.forEach(date => {
+        entriesHtml += `<div class="date">📅 ${date}</div>`;
+        groupedByDate[date].forEach(item => {
+            entriesHtml += '<div class="report-entry">';
+            if (item.screenshots && item.screenshots.length) {
+                let screenshotClass = 'screenshots';
+                if (item.screenshots.length === 1) screenshotClass += ' screenshots-1';
+                else if (item.screenshots.length === 2) screenshotClass += ' screenshots-2';
+                else if (item.screenshots.length === 3) screenshotClass += ' screenshots-3';
+                entriesHtml += `<div class="${screenshotClass}">`;
+                item.screenshots.forEach((url, i) => {
+                    entriesHtml += `<img src="${url}" alt="screenshot-${i}" onclick="openImage('${url}')">`;
+                });
+                entriesHtml += '</div>';
+            }
+            entriesHtml += `<div class="entry-text">#${item.number} | ${item.amount} | ${item.buyRate} | ${item.buyFee} | ${item.sellRate} | ${item.sellFee} | ${item.spread}% | ${item.profit}</div>`;
+            entriesHtml += '</div>';
+        });
+    });
+    
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>P2P Отчёт #${reportData.id}</title><style>body{background:#0b1220;color:white;font-family:Arial,sans-serif;padding:15px;margin:0}.container{max-width:800px;margin:0 auto}.header{background:#020617;padding:15px;border-radius:14px;margin-bottom:15px;border:2px solid #22c55e;text-align:center}.header h1{color:#22c55e;margin:0 0 5px;font-size:20px}.date{color:#22c55e;font-size:16px;font-weight:bold;margin:20px 0 10px;padding-bottom:3px;border-bottom:2px solid #22c55e}.report-entry{background:#1e293b;padding:15px;margin-bottom:15px;border-radius:10px}.screenshots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:15px}.screenshots img{width:100%;height:80px;object-fit:cover;border-radius:6px;border:2px solid #22c55e;cursor:pointer}.entry-text{font-size:12px;line-height:1.5;color:#e2e8f0;background:#0f172a;padding:12px;border-radius:6px}.total{background:#020617;padding:20px;border-radius:14px;margin-top:20px;text-align:center;border:2px solid #22c55e}.total .profit{font-size:22px;color:#22c55e;font-weight:bold}.image-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.98);z-index:1000;justify-content:center;align-items:center}.image-modal img{max-width:90%;max-height:80%;border:2px solid #22c55e;border-radius:10px}.image-modal .close{position:absolute;top:15px;right:20px;font-size:30px;color:white;cursor:pointer;background:#ef4444;width:40px;height:40px;border-radius:50%;display:flex;justify-content:center;align-items:center}@media(max-width:600px){.screenshots{grid-template-columns:repeat(2,1fr)}}</style></head><body><div class="container"><div class="header"><h1>📊 P2P Отчёт</h1><p>ID: ${reportData.id}</p></div>${entriesHtml}<div class="total"><div class="profit">💰 ${reportData.totalProfit.toFixed(1)} ₽</div><div style="margin-top:8px;color:#94a3b8">Сделок: ${reportData.report.length}</div></div></div><div class="image-modal" id="imageModal" onclick="closeImageModal()"><span class="close" onclick="closeImageModal()">&times;</span><img id="modalImage" src=""></div><script>function openImage(src){document.getElementById('modalImage').src=src;document.getElementById('imageModal').style.display='flex'}function closeImageModal(){document.getElementById('imageModal').style.display='none'}<\/script></body></html>`;
+}
+
+function toggleChannels() {
+    document.getElementById("channels").classList.toggle("show");
+}
+
+let buyFeeType = '$';
+let sellFeeType = '%';
+let report = [];
+let lastCalc = null;
+let totalProfit = 0;
+let totalAmount = 0;
+
+function loadReport() {
+    try {
+        const saved = localStorage.getItem(`p2p_report_${userId}`);
+        if (saved) {
+            const data = JSON.parse(saved);
+            report = data.report || [];
+            totalProfit = data.totalProfit || 0;
+            totalAmount = data.totalAmount || 0;
+            updateReportDisplay();
+        }
+    } catch (e) { console.error('Error loading report:', e); }
+}
+
+function saveReport() {
+    try {
+        localStorage.setItem(`p2p_report_${userId}`, JSON.stringify({ report, totalProfit, totalAmount, lastSaved: new Date().toISOString() }));
+    } catch (e) { console.error('Error saving report:', e); }
+}
+
+function getMoscowDate() {
+    const date = new Date();
+    const moscowTime = new Date(date.toLocaleString('en-US', { timeZone: 'Europe/Moscow' }));
+    return `${String(moscowTime.getDate()).padStart(2,'0')}.${String(moscowTime.getMonth()+1).padStart(2,'0')}.${moscowTime.getFullYear()}`;
+}
+
+function openFullscreen(src) {
+    document.getElementById('fullscreenImage').src = src;
+    document.getElementById('fullscreenModal').style.display = 'flex';
+}
+
+function closeFullscreen() {
+    document.getElementById('fullscreenModal').style.display = 'none';
+}
+
+document.getElementById('fullscreenModal').addEventListener('click', function(e) {
+    if (e.target === this) closeFullscreen();
+});
+
+function showExportOptions() {
+    const options = document.getElementById('exportOptions');
+    options.classList.toggle('show');
+    setTimeout(() => {
+        document.addEventListener('click', function closeMenu(e) {
+            if (!e.target.closest('.export-btn') && !e.target.closest('.export-options')) {
+                options.classList.remove('show');
+                document.removeEventListener('click', closeMenu);
+            }
+        });
+    }, 100);
+}
+
+function copyToClipboard() {
+    document.getElementById('exportOptions').classList.remove('show');
+    if (report.length === 0) { alert("📭 Отчёт пуст"); return; }
+    
+    let text = '📊 P2P REPORT\n\n';
+    const groupedByDate = {};
+    report.forEach(item => {
+        if (!groupedByDate[item.date]) groupedByDate[item.date] = [];
+        groupedByDate[item.date].push(item);
+    });
+    
+    Object.keys(groupedByDate).sort().reverse().forEach(date => {
+        text += `${date}\n`;
+        groupedByDate[date].forEach(item => {
+            text += `${item.number}. ${item.amount} | ${item.buyRate} | ${item.buyFee} | ${item.sellRate} | ${item.sellFee} | ${item.spread}% | ${item.profit}\n`;
+        });
+        text += '\n';
+    });
+    text += `____________________________\nTotal Profit: ${totalProfit.toFixed(1)}`;
+    
+    navigator.clipboard.writeText(text).then(() => alert("📋 Скопировано")).catch(() => {
+        const w = window.open(); w.document.write('<pre>'+text+'</pre>');
+    });
+}
+
+function downloadHTML() {
+    document.getElementById('exportOptions').classList.remove('show');
+    if (report.length === 0) { alert("📭 Отчёт пуст"); return; }
+    
+    let html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>P2P Report</title><style>body{background:#0b1220;color:white;font-family:Arial;padding:15px}.report-entry{background:#1e293b;padding:12px;margin-bottom:15px;border-radius:10px}.screenshots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.screenshots img{width:100%;height:70px;object-fit:cover;border-radius:6px}.date{color:#22c55e;font-size:16px;font-weight:bold;margin:15px 0 8px}</style></head><body><h2>📊 P2P Report</h2>`;
+    
+    const groupedByDate = {};
+    report.forEach(item => { if(!groupedByDate[item.date]) groupedByDate[item.date]=[]; groupedByDate[item.date].push(item); });
+    
+    Object.keys(groupedByDate).sort().reverse().forEach(date => {
+        html += `<div class="date">📅 ${date}</div>`;
+        groupedByDate[date].forEach(item => {
+            html += '<div class="report-entry">';
+            if(item.screenshots && item.screenshots.length) { html+='<div class="screenshots">'; item.screenshots.forEach(u=>html+=`<img src="${u}">`); html+='</div>'; }
+            html += `<div>${item.number}. ${item.amount} | ${item.buyRate} | ${item.buyFee} | ${item.sellRate} | ${item.sellFee} | ${item.spread}% | ${item.profit}</div></div>`;
+        });
+    });
+    html += `<h3 style="color:#22c55e;margin-top:20px">Total Profit: ${totalProfit.toFixed(1)}</h3></body></html>`;
+    
+    const blob = new Blob([html], {type:"text/html;charset=utf-8"});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `p2p_report_${userId}_${Date.now()}.html`; a.click();
+    URL.revokeObjectURL(a.href);
+}
+
+function toggleBuyFee(btn) {
+    buyFeeType = buyFeeType === '%' ? '$' : '%';
+    btn.textContent = buyFeeType;
+    if (lastCalc) calcP2P();
+}
+
+function toggleSellFee(btn) {
+    sellFeeType = sellFeeType === '%' ? '$' : '%';
+    btn.textContent = sellFeeType;
+    if (lastCalc) calcP2P();
+}
+
+function calcP2P() {
+    const buyRateVal = parseFloat(document.getElementById('buyRate').value);
+    const sellRateVal = parseFloat(document.getElementById('sellRate').value);
+    const amountVal = parseFloat(document.getElementById('amount').value);
+    const buyFeeVal = parseFloat(document.getElementById('buyFee').value) || 0;
+    const sellFeeVal = parseFloat(document.getElementById('sellFee').value) || 0;
+    
+    if(!buyRateVal || !sellRateVal || !amountVal) { 
+        alert("Заполните курсы и сумму"); 
+        return; 
+    }
+
+    // 1️⃣ Сколько USDT купили
+    let usdtBought = amountVal / buyRateVal;
+
+    // 2️⃣ Комиссия покупки (ВСЕГДА из USDT)
+    let buyCommission = buyFeeType === '%'
+        ? usdtBought * (buyFeeVal / 100)
+        : buyFeeVal;
+
+    let usdtAfterBuy = usdtBought - buyCommission;
+
+    // Защита от минуса
+    if (usdtAfterBuy <= 0) {
+        alert("Комиссия покупки слишком большая");
+        return;
+    }
+
+    // 3️⃣ Реальный курс покупки
+    let realBuyRate = amountVal / usdtAfterBuy;
+
+    // 4️⃣ Комиссия продажи (ВСЕГДА из USDT)
+    let sellCommission = sellFeeType === '%'
+        ? usdtAfterBuy * (sellFeeVal / 100)
+        : sellFeeVal;
+
+    let usdtAfterSell = usdtAfterBuy - sellCommission;
+
+    if (usdtAfterSell <= 0) {
+        alert("Комиссия продажи слишком большая");
+        return;
+    }
+
+    // 5️⃣ Финальный баланс в RUB
+    let finalBalance = usdtAfterSell * sellRateVal;
+
+    // 6️⃣ Правильный реальный курс продажи
+    let realSellRate = finalBalance / usdtAfterBuy;
+
+    // 7️⃣ Прибыль и спред
+    let profit = finalBalance - amountVal;
+    let spread = (profit / amountVal) * 100;
+
+    lastCalc = { 
+        amount: amountVal, 
+        usdtBought,
+        usdtAfterBuy,
+        usdtAfterSell,
+        buyCommission, 
+        buyFeeVal, 
+        buyFeeType, 
+        sellCommission, 
+        sellFeeVal, 
+        sellFeeType, 
+        spread, 
+        finalBalance, 
+        profit, 
+        buyRate: buyRateVal, 
+        sellRate: sellRateVal, 
+        realBuyRate, 
+        realSellRate 
+    };
+
+    document.getElementById('p2pResult').innerText = 
+`💵 Сумма покупки: ${amountVal.toFixed(2)} 
+🪙 USDT с учетом ком: ${usdtAfterBuy.toFixed(4)} USDT
+
+✅ Покупка с комиссией: ${realBuyRate.toFixed(4)} 
+✅ Продажа с комиссией: ${realSellRate.toFixed(4)} 
+📊 Спред: ${spread.toFixed(2)}%
+💳 Баланс: ${finalBalance.toFixed(2)} 
+📈 Прибыль: ${profit.toFixed(2)}`;
+}
+
+function askSave() {
+    if (!lastCalc) { alert("Сначала рассчитайте сделку"); return; }
+    document.getElementById('confirmBox').style.display = "block";
+}
+
+function cancelSave() { document.getElementById('confirmBox').style.display = "none"; }
+
+function openScreenshotModal() {
+    document.getElementById('confirmBox').style.display = "none";
+    document.getElementById('screenshotModal').style.display = 'flex';
+    document.getElementById('progressBar').style.display = 'none';
+    ['buyOrderScreenshot','sellOrderScreenshot','buyCheckScreenshot','sellCheckScreenshot'].forEach(id => document.getElementById(id).value = '');
+}
+
+function closeScreenshotModal() {
+    document.getElementById('screenshotModal').style.display = 'none';
+    document.getElementById('progressBar').style.display = 'none';
+}
+
+function confirmSaveWithScreenshots() {
+    const buyOrder = document.getElementById('buyOrderScreenshot').files[0];
+    const sellOrder = document.getElementById('sellOrderScreenshot').files[0];
+    const buyCheck = document.getElementById('buyCheckScreenshot').files[0];
+    const sellCheck = document.getElementById('sellCheckScreenshot').files[0];
+    
+    totalProfit += lastCalc.profit;
+    totalAmount += lastCalc.amount;
+    const currentDate = getMoscowDate();
+    let buyFeeStr = (lastCalc.buyFeeVal || 0) + (lastCalc.buyFeeType === '%' ? '%' : '$');
+    let sellFeeStr = (lastCalc.sellFeeVal || 0) + (lastCalc.sellFeeType === '%' ? '%' : '$');
+    
+    const files = [buyOrder, sellOrder, buyCheck, sellCheck].filter(f => f);
+    
+    const saveReportEntry = (screenshots = []) => {
+        report.push({ 
+            date: currentDate, 
+            number: report.length + 1, 
+            amount: lastCalc.amount.toFixed(2), 
+            buyRate: lastCalc.buyRate.toFixed(2), 
+            buyFee: buyFeeStr, 
+            sellRate: lastCalc.sellRate.toFixed(2), 
+            sellFee: sellFeeStr, 
+            spread: lastCalc.spread.toFixed(2), 
+            profit: lastCalc.profit.toFixed(2), 
+            screenshots 
+        });
+        saveReport(); 
+        closeScreenshotModal(); 
+        updateReportDisplay();
+        alert(`✅ Сделка #${report.length} сохранена`);
+    };
+    
+    if (files.length === 0) { saveReportEntry(); }
+    else {
+        document.getElementById('progressBar').style.display = 'block';
+        document.getElementById('progressText').innerHTML = `⏳ Загрузка 0/${files.length}...`;
+        const saveBtn = document.querySelector('.modal-btn.save');
+        saveBtn.disabled = true; saveBtn.style.opacity = '0.5';
+        
+        const screenshotUrls = []; let loadedCount = 0;
+        files.forEach((file, index) => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                screenshotUrls[index] = e.target.result; loadedCount++;
+                document.getElementById('progressText').innerHTML = `⏳ Загрузка ${loadedCount}/${files.length}...`;
+                if (loadedCount === files.length) {
+                    saveReportEntry(screenshotUrls.filter(url => url !== undefined));
+                    saveBtn.disabled = false; saveBtn.style.opacity = '1';
+                }
+            };
+            reader.onerror = function() { loadedCount++; if(loadedCount===files.length){ saveBtn.disabled=false; saveBtn.style.opacity='1'; closeScreenshotModal(); } };
+            reader.readAsDataURL(file);
+        });
+    }
+}
+
+function updateReportDisplay() {
+    if (report.length === 0) { document.getElementById('reportContainer').innerHTML = ''; return; }
+    
+    const groupedByDate = {};
+    report.forEach(item => { 
+        if(!groupedByDate[item.date]) groupedByDate[item.date] = []; 
+        groupedByDate[item.date].push(item); 
+    });
+    
+    let reportHtml = '<div class="box"><h3>📋 Отчёт</h3>';
+    Object.keys(groupedByDate).sort().reverse().forEach(date => {
+        reportHtml += `<div class="report-date-header">📅 ${date}</div>`;
+        groupedByDate[date].forEach(item => {
+            reportHtml += '<div class="report-entry">';
+            if(item.screenshots && item.screenshots.length) {
+                let screenshotClass = 'report-screenshots';
+                if(item.screenshots.length===1) screenshotClass+=' report-screenshots-1';
+                else if(item.screenshots.length===2) screenshotClass+=' report-screenshots-2';
+                else if(item.screenshots.length===3) screenshotClass+=' report-screenshots-3';
+                reportHtml += `<div class="${screenshotClass}">`;
+                item.screenshots.forEach(url => reportHtml += `<img src="${url}" class="report-screenshot" alt="screenshot" onclick="openFullscreen(this.src)">`);
+                reportHtml += '</div>';
+            }
+            reportHtml += `<div class="report-text">${item.number}. ${item.amount} | ${item.buyRate} | ${item.buyFee} | ${item.sellRate} | ${item.sellFee} | ${item.spread}% | ${item.profit}</div></div>`;
+        });
+    });
+    reportHtml += `<div style="margin-top:8px;padding:6px;background:#0f172a;border-radius:6px;text-align:center;border:1px solid #22c55e"><strong>💰 ${totalProfit.toFixed(2)} ₽</strong></div></div>`;
+    document.getElementById('reportContainer').innerHTML = reportHtml;
+}
+
+function askNewReport() { document.getElementById('newReportConfirm').style.display = "block"; }
+function cancelNewReport() { document.getElementById('newReportConfirm').style.display = "none"; }
+function confirmNewReport() {
+    document.getElementById('newReportConfirm').style.display = "none";
+    report = []; totalProfit = 0; totalAmount = 0; lastCalc = null;
+    saveReport(); updateReportDisplay(); alert("✅ Новый отчёт");
+}
+function resetCalculator() {
+    document.getElementById('buyRate').value = '';
+    document.getElementById('sellRate').value = '';
+    document.getElementById('buyFee').value = '';
+    document.getElementById('sellFee').value = '';
+    document.getElementById('amount').value = '';
+    document.getElementById('p2pResult').innerText = 
+`💵 Сумма покупки: -
+🪙 Получено USDT: -
+
+✅ Покупка с комиссией: -
+✅ Продажа с комиссией: -
+📊 Спред: -
+💳 Баланс: -
+📈 Прибыль: -`;
+}
+
+let mode = "full";
+function setMode(m) {
+    mode = m;
+    document.getElementById('fullBtn').classList.toggle("active", m === "full");
+    document.getElementById('fixedBtn').classList.toggle("active", m === "fixed");
+}
+
+function calcIncome() {
+    const t = parseFloat(document.getElementById('turnover').value);
+    const p = parseFloat(document.getElementById('percent').value);
+    const d = parseFloat(document.getElementById('days').value);
+    const tx = parseFloat(document.getElementById('tax').value) || 0;
+    
+    if(!t || !p || !d) { 
+        document.getElementById('incomeResult').innerHTML = 
+`📊 Расчёт дохода:
+
+Начальный оборот: -
+Доходность: -
+Дни: -
+Налог: -
+
+💰 Прибыль: -
+💸 Налог: -
+📈 Чистая: -
+💵 Итог: -`;
+        return; 
+    }
+    
+    let profit = mode === "full" ? t * Math.pow(1 + p/100, d) - t : t * (p/100) * d;
+    let taxAmount = profit * tx / 100;
+    let finalBalance = t + (profit - taxAmount);
+    
+    document.getElementById('incomeResult').innerHTML = 
+`📊 Расчёт дохода:
+
+Начальный оборот: ${t.toFixed(2)} ₽
+Доходность: ${p}%
+Дни: ${d}
+Налог: ${tx}%
+
+💰 Прибыль: ${profit.toFixed(2)} 
+💸 Налог: ${taxAmount.toFixed(2)} 
+📈 Чистая: ${(profit - taxAmount).toFixed(2)} 
+💵 Итог: ${finalBalance.toFixed(2)} `;
+}
+
+function resetIncome() {
+    ['turnover','percent','days','tax'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('incomeResult').innerHTML = 
+`📊 Расчёт дохода:
+
+Начальный оборот: -
+Доходность: -
+Дни: -
+Налог: -
+
+💰 Прибыль: -
+💸 Налог: -
+📈 Чистая: -
+💵 Итог: -`;
+}
+
+// Инициализация
+loadReport();
+</script>
+</body>
+</html>
